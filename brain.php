@@ -3,6 +3,7 @@ session_start(); // Start the session
 include 'connection.php';
 //Login Function?>
 <link rel="stylesheet" href="./css/agency_panel.css" />
+<script src="js/notifications.js" defer></script>
 <?php
 function generateTicketCode($con) {
   $characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

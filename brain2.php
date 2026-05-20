@@ -19,6 +19,7 @@ if (mysqli_num_rows($get_user_id) > 0) {
 }
 ?>
 <link rel="stylesheet" href="./css/agency_panel.css" />
+<script src="js/notifications.js" defer></script>
 
 
 <?php

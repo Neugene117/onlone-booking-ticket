@@ -199,17 +199,118 @@ if (isset($_GET['selectedLocation'])) {
             </fieldset>
             <fieldset>
               <label>Select Seat</label>
-              <div class="seat-picker">
-                <?php $requiredSeat = true; ?>
-                <?php for ($seat = 1; $seat <= (int)$trip['Number_Place']; $seat++): ?>
-                  <?php $isTaken = in_array($seat, $takenSeats, true); ?>
-                  <label class="seat-option <?php echo $isTaken ? 'taken' : ''; ?>">
-                    <input type="radio" name="seat_number" value="<?php echo $seat; ?>" <?php if($isTaken){ echo 'disabled'; } else if($requiredSeat){ echo 'required'; $requiredSeat = false; } ?> />
-                    <span><?php echo $seat; ?></span>
-                  </label>
-                <?php endfor; ?>
+              <?php
+                $totalSeats = (int)$trip['Number_Place'];
+                $rearBenchSize = min(4, $totalSeats);
+                $mainSeatCount = max(0, $totalSeats - $rearBenchSize);
+                $fullRows = intdiv($mainSeatCount, 4);
+                $remainingSeats = $mainSeatCount % 4;
+                $seatRows = [];
+                $seatNumber = 1;
+
+                for ($row = 0; $row < $fullRows; $row++) {
+                    $seatRows[] = [
+                        'left' => [$seatNumber++, $seatNumber++],
+                        'right' => [$seatNumber++, $seatNumber++]
+                    ];
+                }
+
+                if ($remainingSeats > 0) {
+                    $leftSeats = [];
+                    $rightSeats = [];
+
+                    for ($i = 0; $i < min(2, $remainingSeats); $i++) {
+                        $leftSeats[] = $seatNumber++;
+                    }
+                    for ($i = 0; $i < max(0, $remainingSeats - 2); $i++) {
+                        $rightSeats[] = $seatNumber++;
+                    }
+
+                    $seatRows[] = [
+                        'left' => $leftSeats,
+                        'right' => $rightSeats
+                    ];
+                }
+
+                $rearSeats = [];
+                for ($i = 0; $i < $rearBenchSize; $i++) {
+                    $rearSeats[] = $seatNumber++;
+                }
+
+                $requiredSeat = true;
+              ?>
+              <div class="seat-visualizer">
+                <div class="seat-map-head">
+                  <h3>Vehicle Seat Layout</h3>
+                  <div class="seat-map-legend">
+                    <span><i class="legend-dot available"></i>Available</span>
+                    <span><i class="legend-dot selected"></i>Selected</span>
+                    <span><i class="legend-dot taken"></i>Booked</span>
+                  </div>
+                </div>
+                <div class="vehicle-shell">
+                  <div class="vehicle-cabin-scroll">
+                    <div class="vehicle-floor">
+                      <div class="driver-row">
+                        <div class="driver-zone"><i class='bx bxs-user-circle'></i><span>Driver</span></div>
+                        <div class="entry-zone"><i class='bx bx-door-open'></i><span>Entry</span></div>
+                      </div>
+
+                      <?php foreach ($seatRows as $rowIndex => $rowSeats): ?>
+                        <div class="seat-row">
+                          <div class="seat-block">
+                            <?php for ($slot = 0; $slot < 2; $slot++): ?>
+                              <?php $seat = $rowSeats['left'][$slot] ?? null; ?>
+                              <?php if ($seat !== null): ?>
+                                <?php $isTaken = in_array($seat, $takenSeats, true); ?>
+                                <label class="seat-option seat-3d <?php echo $isTaken ? 'taken' : ''; ?>">
+                                  <input type="radio" name="seat_number" value="<?php echo $seat; ?>" <?php if($isTaken){ echo 'disabled'; } else if($requiredSeat){ echo 'required'; $requiredSeat = false; } ?> />
+                                  <span><strong><?php echo $seat; ?></strong><small>Seat</small></span>
+                                </label>
+                              <?php else: ?>
+                                <span class="seat-placeholder" aria-hidden="true"></span>
+                              <?php endif; ?>
+                            <?php endfor; ?>
+                          </div>
+
+                          <div class="aisle-path"><span>Row <?php echo (int)$rowIndex + 1; ?></span></div>
+
+                          <div class="seat-block">
+                            <?php for ($slot = 0; $slot < 2; $slot++): ?>
+                              <?php $seat = $rowSeats['right'][$slot] ?? null; ?>
+                              <?php if ($seat !== null): ?>
+                                <?php $isTaken = in_array($seat, $takenSeats, true); ?>
+                                <label class="seat-option seat-3d <?php echo $isTaken ? 'taken' : ''; ?>">
+                                  <input type="radio" name="seat_number" value="<?php echo $seat; ?>" <?php if($isTaken){ echo 'disabled'; } else if($requiredSeat){ echo 'required'; $requiredSeat = false; } ?> />
+                                  <span><strong><?php echo $seat; ?></strong><small>Seat</small></span>
+                                </label>
+                              <?php else: ?>
+                                <span class="seat-placeholder" aria-hidden="true"></span>
+                              <?php endif; ?>
+                            <?php endfor; ?>
+                          </div>
+                        </div>
+                      <?php endforeach; ?>
+
+                      <?php if (!empty($rearSeats)): ?>
+                        <div class="rear-bench-row">
+                          <div class="rear-bench-label">Rear Bench</div>
+                          <div class="rear-bench">
+                            <?php foreach ($rearSeats as $seat): ?>
+                              <?php $isTaken = in_array($seat, $takenSeats, true); ?>
+                              <label class="seat-option seat-3d rear-seat <?php echo $isTaken ? 'taken' : ''; ?>">
+                                <input type="radio" name="seat_number" value="<?php echo $seat; ?>" <?php if($isTaken){ echo 'disabled'; } else if($requiredSeat){ echo 'required'; $requiredSeat = false; } ?> />
+                                <span><strong><?php echo $seat; ?></strong><small>Seat</small></span>
+                              </label>
+                            <?php endforeach; ?>
+                          </div>
+                        </div>
+                      <?php endif; ?>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <small><?php echo (int)$seatsLeft; ?> seat(s) available | gray = already booked</small>
+              <small><?php echo (int)$seatsLeft; ?> seat(s) available | gray seats are already booked</small>
             </fieldset>
             <fieldset>
               <button type="submit" name="byy">Buy Ticket</button>
@@ -347,6 +448,7 @@ if (isset($_GET['selectedLocation'])) {
   </footer>
 
   <script src="js/scroll.js"></script>
+  <script src="js/notifications.js"></script>
   <script src="js/main.js"></script>
   <script src="js/chatbot.js"></script>
 </body>

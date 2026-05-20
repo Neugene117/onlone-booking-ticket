@@ -1876,8 +1876,9 @@ if(mysqli_num_rows($allDestinations)>0){
         });
     });
 </script>
+<script src="js/notifications.js"></script>
 <script src="js/chatbot.js"></script>
-  </body>
+</body>
 </html>
 
 

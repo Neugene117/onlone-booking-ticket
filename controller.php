@@ -2,6 +2,7 @@
 require 'connection.php';
 ?>
 <link rel="stylesheet" href="./css/agency_panel.css" />
+<script src="js/notifications.js" defer></script>
 <?php
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
