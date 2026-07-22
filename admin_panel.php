@@ -20,6 +20,7 @@ if ($adminLogoQuery && mysqli_num_rows($adminLogoQuery) > 0) {
         }
     }
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
