@@ -22,6 +22,8 @@ function generateTicketCode($con) {
   return strtoupper(substr(md5(uniqid((string)mt_rand(), true)), 0, 5));
 }
 
+
+
 function location(){
     global $con;
     if(isset($_POST['add_dest'])){

@@ -7,6 +7,7 @@ if (!isset($_SESSION['7pdB7689Gf4jkgjkgyggjGFJKHYHkiopu66789403'])) {
 } 
 
 $adminLogoPath = '';
+
 $adminLogoAlt = 'Company';
 $adminLogoQuery = mysqli_query($con, "SELECT C_Name, C_Logo FROM company WHERE C_Checking='activated' ORDER BY C_Id ASC LIMIT 1");
 if ($adminLogoQuery && mysqli_num_rows($adminLogoQuery) > 0) {
